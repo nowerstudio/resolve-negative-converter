@@ -8,6 +8,8 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Configure
@@ -26,6 +28,18 @@ jobs:
         with:
           name: NegativeConverter-windows
           path: dist
+      # Also keep the latest main build on a branch, so it can be fetched without a GitHub login.
+      - name: Publish build to windows-build branch
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          cd dist
+          git init -q -b windows-build
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Windows build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" windows-build
 
   linux-check:
     runs-on: ubuntu-latest
