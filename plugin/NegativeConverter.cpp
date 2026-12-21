@@ -129,14 +129,11 @@ class NegativePlugin : public OFX::ImageEffect {
 
   // Sample point (canonical coords) -> pixel coords in the fetched image.
   bool pointToPixel(double t, const OFX::Image& img, int& px, int& py) {
-    OfxRectD rod = srcClip_->getRegionOfDefinition(t);
-    double sx, sy;
+    double sx, sy;  // normalised 0..1 across the image (y up, as OFX)
     basePoint_->getValueAtTime(t, sx, sy);
-    double w = rod.x2 - rod.x1, h = rod.y2 - rod.y1;
-    if (w <= 0 || h <= 0) return false;
     const OfxRectI b = img.getBounds();
-    px = b.x1 + (int)((sx - rod.x1) / w * (b.x2 - b.x1));
-    py = b.y1 + (int)((sy - rod.y1) / h * (b.y2 - b.y1));
+    px = b.x1 + (int)(sx * (b.x2 - b.x1));
+    py = b.y1 + (int)(sy * (b.y2 - b.y1));
     return true;
   }
 
@@ -256,8 +253,7 @@ void NegativePluginFactory::describeInContext(ImageEffectDescriptor& desc, Conte
   Double2DParamDescriptor* pt = desc.defineDouble2DParam(kBasePoint);
   pt->setLabels("Sample Point", "Sample Point", "Sample Point");
   pt->setHint("Place on the unexposed film border, then press Sample Film Base.");
-  pt->setDoubleType(eDoubleTypeXYAbsolute);
-  pt->setDefaultCoordinateSystem(eCoordinatesNormalised);
+  pt->setDoubleType(eDoubleTypeNormalisedXY);
   pt->setDefault(0.02, 0.5);
   pt->setAnimates(false);
   place(page, pt, gBase);
