@@ -253,8 +253,10 @@ void NegativePluginFactory::describeInContext(ImageEffectDescriptor& desc, Conte
   Double2DParamDescriptor* pt = desc.defineDouble2DParam(kBasePoint);
   pt->setLabels("Sample Point", "Sample Point", "Sample Point");
   pt->setHint("Place on the unexposed film border, then press Sample Film Base.");
-  pt->setDoubleType(eDoubleTypeNormalisedXY);
+  pt->setDoubleType(eDoubleTypePlain);
   pt->setDefault(0.02, 0.5);
+  pt->setRange(0.0, 0.0, 1.0, 1.0);
+  pt->setDisplayRange(0.0, 0.0, 1.0, 1.0);
   pt->setAnimates(false);
   place(page, pt, gBase);
 
